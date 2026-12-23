@@ -1,0 +1,24 @@
+:root{--bg:#f3f5f8;--card:#fff;--ink:#14213d;--line:#cbd2dc;--blue:#1d4ed8;color-scheme:light}
+:root[data-theme=dark]{--bg:#0c1628;--card:#17243b;--ink:#e8edf5;--line:#384760;--blue:#3b6fe0;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 "Noto Sans Gujarati",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:8px;align-items:center;padding:10px 16px;background:#102a5c;color:#fff;border-bottom:4px solid #b8c0cc}header b{flex:1}
+nav{display:flex;gap:6px;padding:8px;overflow-x:auto}main{max-width:900px;margin:auto;padding:12px}
+input,select,button{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+header select{min-height:36px}button{cursor:pointer;white-space:nowrap}button.p,nav .on{background:var(--blue);color:#fff}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}td input{width:90px}
+#print{display:none}
+@media print{header,nav,main{display:none}body{background:#fff;color:#000}#print{display:block;padding:8px}#print table{background:#fff}}
+#intro{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;background:#102a5c;color:#fff;animation:bye .5s 1.8s forwards;pointer-events:none}
+#intro img{width:120px;border-radius:24px;box-shadow:0 0 0 3px #b8c0cc;animation:pop .9s cubic-bezier(.2,1.5,.4,1) both}
+#intro b{font-size:26px;letter-spacing:3px;animation:up .7s .6s both}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@keyframes pop{from{opacity:0;transform:scale(.3) rotate(-20deg)}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+main>*{animation:up .35s both}
+button{transition:transform .15s,box-shadow .15s}button:hover{transform:translateY(-2px);box-shadow:0 4px 12px #0003}button:active{transform:scale(.96)}
+tr{transition:background .2s}tr:hover{background:#1d4ed81a}
+input:focus,select:focus{outline:3px solid #1d4ed866}
+#install{min-height:36px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+@media print{#intro{display:none}}

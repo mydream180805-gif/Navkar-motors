@@ -25,3 +25,7 @@ input:focus,select:focus{outline:3px solid #1d4ed866}
 #intro{background:#000;animation-delay:2.4s}
 #intro img{width:min(88vw,88vh,520px);box-shadow:none;border-radius:0;animation:pop 1.2s cubic-bezier(.2,1.3,.4,1) both}
 header{background:#000;border-bottom-color:#d71920;flex-wrap:wrap}header img{border-radius:8px}
+#intro img{width:min(70vw,55vh,340px)}
+.auth{max-width:360px;margin:16px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-top:4px solid #d71920;border-radius:16px;box-shadow:0 10px 30px #0002;display:grid;gap:12px;text-align:center}
+.auth img{width:150px;margin:auto;border-radius:14px}.auth h2{margin:0;font-size:20px}.auth p{margin:0}
+.auth .p{background:#d71920;border-color:#d71920}

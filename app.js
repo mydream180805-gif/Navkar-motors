@@ -8,6 +8,7 @@ sku:["Code","કોડ"],hsn:["HSN","HSN"],gst:["GST %","GST %"],min:["Minimum s
 email:["Email","ઇમેઇલ"],pass:["Password","પાસવર્ડ"],login:["Sign in","લૉગ ઇન"],out:["Sign out","લૉગ આઉટ"],invoice:["Invoice","બિલ"],estimate:["Estimate","અંદાજ"],
 nottax:["NOT A TAX INVOICE","આ ટેક્સ ઇન્વૉઇસ નથી"],incl:["GST included","GST સહિત"],reports:["Reports","રિપોર્ટ"],today:["Today","આજે"],month:["This month","આ મહિને"],sales:["Sales","વેચાણ"],coll:["Collections","વસૂલાત"],exp:["Export CSV","CSV ડાઉનલોડ"],
 buy:["Purchases","ખરીદી"],spend:["Expenses","ખર્ચ"],supplier:["Supplier","સપ્લાયર"],cost:["Total cost ₹","કુલ ખરીદ કિંમત ₹"],note:["Details","વિગત"],cancel:["Cancel bill","બિલ રદ કરો"],cancelled:["CANCELLED","રદ કરેલ"],reason:["Reason for cancelling","રદ કરવાનું કારણ"],state:["Statement","ખાતાની વિગત"],date:["Date","તારીખ"],
+create:["Create account","નવું ખાતું બનાવો"],forgot:["Forgot password?","પાસવર્ડ ભૂલી ગયા?"],back:["Back to sign in","લૉગ ઇન પર પાછા"],sendlink:["Send reset link","રીસેટ લિંક મોકલો"],newpw:["New password (8+ characters)","નવો પાસવર્ડ (8+ અક્ષર)"],mail:["Check your email","તમારો ઇમેઇલ તપાસો"],pending:["Account created. Waiting for the owner to give access.","ખાતું બની ગયું. માલિકની મંજૂરીની રાહ છે."],
 empty:["Nothing here yet","હજુ કંઈ નથી"],fail:["Not saved. Check your entries and connection.","સચવાયું નથી. વિગતો અને ઇન્ટરનેટ તપાસો."],setup:["Add your Supabase URL and key in config.js","config.js માં Supabase URL અને કી ઉમેરો"],
 light:["Light","લાઇટ"],dark:["Dark","ડાર્ક"],system:["System","સિસ્ટમ"],language:["Bill language","બિલની ભાષા"],both:["Gujarati + English","ગુજરાતી + English"]};
 const $=s=>document.querySelector(s),main=$("main");
@@ -29,11 +30,33 @@ const restore=()=>Object.entries(draft).forEach(([k,v])=>{const e=$("#"+k);if(e)
 $("#theme").onchange=e=>{set("theme",e.target.value);theme()};
 $("#lang").onchange=e=>{keep();L=+e.target.value;set("lang",L);chrome();render()};
 
+const recoveryHash=location.hash.includes("type=recovery");
+let mode="login",recovery=recoveryHash;
+function auth(m){
+ mode=m;$("nav").innerHTML="";
+ const title={login:"login",up:"create",forgot:"forgot",new:"newpw"}[m],btn={login:"login",up:"create",forgot:"sendlink",new:"save"}[m];
+ main.innerHTML=`<form class="auth"><img src="logo.jpg" alt="Navkar Motors"><h2>${t(title)}</h2>
+ ${m!="new"?`<input id="em" type="email" required autocomplete="email" placeholder="${t("email")}">`:""}
+ ${m!="forgot"?`<input id="pw" type="password" required ${m=="login"?"":'minlength="8"'} autocomplete="${m=="login"?"current-password":"new-password"}" placeholder="${t(m=="new"?"newpw":"pass")}">`:""}
+ <button class="p">${t(btn)}</button><p id="msg" role="status"></p>
+ ${m=="login"?`<button type="button" data-m="forgot">${t("forgot")}</button><button type="button" data-m="up">${t("create")}</button>`:m=="new"?"":`<button type="button" data-m="login">${t("back")}</button>`}</form>`;
+ main.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>auth(b.dataset.m));
+ $("form").onsubmit=async e=>{e.preventDefault();const b=$("form .p");b.disabled=true;
+  const email=$("#em")?.value,password=$("#pw")?.value,url=location.origin+location.pathname;
+  const{data,error}=m=="login"?await db.auth.signInWithPassword({email,password}):m=="up"?await db.auth.signUp({email,password,options:{emailRedirectTo:url}}):
+   m=="forgot"?await db.auth.resetPasswordForEmail(email,{redirectTo:url}):await db.auth.updateUser({password});
+  b.disabled=false;
+  if(error){$("#msg").textContent=error.message;return}
+  if(m=="forgot"||m=="up"&&!data.session){$("#msg").textContent=t("mail");return}
+  recovery=false;mode="login";render()};
+}
 async function render(){
  if(!db){main.innerHTML=`<p>${t("setup")}</p>`;return}
  const{data:{session}}=await db.auth.getSession();
- if(!session){$("nav").innerHTML="";main.innerHTML=`<img src="logo.jpg" alt="Navkar Motors" style="display:block;width:min(100%,360px);margin:auto;border-radius:16px"><div class="g">${field("em","email","email")}${field("pw","pass","password")}<button class="p" id="in">${t("login")}</button></div>`;
-  $("#in").onclick=async()=>{const{error}=await db.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});error?alert(error.message):render()};return}
+ if(recovery){auth("new");return}
+ if(!session){auth(mode);return}
+ const{data:mine}=await db.from("staff").select("user_id");
+ if(mine&&!mine.length){$("nav").innerHTML="";main.innerHTML=`<div class="auth"><p>${t("pending")}</p><button id="bye">${t("out")}</button></div>`;$("#bye").onclick=async()=>{await db.auth.signOut();render()};return}
  $("nav").innerHTML=["bill","est","docs","dues","stock","buy","spend","reports","out"].map(p=>`<button data-p="${p}" class="${p==page?"on":""}">${t(p)}</button>`).join("");
  $("nav").onclick=async e=>{const p=e.target.dataset.p;if(!p)return;if(p=="out"){await db.auth.signOut()}else{page=p;reset()}render()};
  try{await({bill:form,est:form,docs:history,dues,stock,buy,spend,reports})[page]()}catch(e){main.innerHTML=`<p>${esc(e.message)}</p>`}
@@ -139,7 +162,8 @@ async function reports(){
  main.querySelectorAll("[data-x]").forEach(b=>b.onclick=async()=>{try{csv(b.dataset.x,await all(b.dataset.x))}catch(x){alert(x.message)}});
 }
 chrome();
-if(C.url&&C.key&&window.supabase)db=window.supabase.createClient(C.url,C.key);
+if(C.url&&C.key&&window.supabase){db=window.supabase.createClient(C.url,C.key);
+ db.auth.onAuthStateChange(e=>{if(e=="PASSWORD_RECOVERY"){recovery=true;setTimeout(render)}})}
 render();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 let ask;const ib=$("#install");

@@ -22,3 +22,6 @@ input:focus,select:focus{outline:3px solid #1d4ed866}
 #install{min-height:36px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
 @media print{#intro{display:none}}
+#intro{background:#000;animation-delay:2.4s}
+#intro img{width:min(88vw,88vh,520px);box-shadow:none;border-radius:0;animation:pop 1.2s cubic-bezier(.2,1.3,.4,1) both}
+header{background:#000;border-bottom-color:#d71920;flex-wrap:wrap}header img{border-radius:8px}

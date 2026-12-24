@@ -33,15 +33,16 @@ $("#theme").onchange=e=>{set("theme",e.target.value);theme()};
 $("#lang").onchange=e=>{keep();L=+e.target.value;set("lang",L);chrome();render()};
 
 const recoveryHash=location.hash.includes("type=recovery");
-let mode="login",recovery=recoveryHash;
+let mode="site",recovery=recoveryHash;
 function auth(m){
+ if(m=="site"){landing();return}
  mode=m;$("nav").innerHTML="";
  const title={login:"login",up:"create",forgot:"forgot",new:"newpw"}[m],btn={login:"login",up:"create",forgot:"sendlink",new:"save"}[m];
  main.innerHTML=`<div class="login"><aside><img src="logo.jpg" alt="Navkar Motors"></aside><form class="auth"><h2>${t(title)}</h2>
  ${m!="new"?`<input id="em" type="email" required autocomplete="email" placeholder="${t("email")}">`:""}
  ${m!="forgot"?`<input id="pw" type="password" required ${m=="login"?"":'minlength="8"'} autocomplete="${m=="login"?"current-password":"new-password"}" placeholder="${t(m=="new"?"newpw":"pass")}">`:""}
  <button class="p">${t(btn)}</button><p id="msg" role="status"></p>
- ${m=="login"?`<button type="button" data-m="forgot">${t("forgot")}</button><button type="button" data-m="up">${t("create")}</button>`:m=="new"?"":`<button type="button" data-m="login">${t("back")}</button>`}</form></div>`;
+ ${m=="login"?`<button type="button" data-m="forgot">${t("forgot")}</button><button type="button" data-m="up">${t("create")}</button><button type="button" data-m="site">← ${L?"વેબસાઇટ":"Website"}</button>`:m=="new"?"":`<button type="button" data-m="login">${t("back")}</button>`}</form></div>`;
  main.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>auth(b.dataset.m));
  $("form").onsubmit=async e=>{e.preventDefault();const b=$("form .p");b.disabled=true;
   const email=$("#em")?.value,password=$("#pw")?.value,url=location.origin+location.pathname;
@@ -50,7 +51,20 @@ function auth(m){
   b.disabled=false;
   if(error){$("#msg").textContent=error.message;return}
   if(m=="forgot"||m=="up"&&!data.session){$("#msg").textContent=t("mail");return}
-  recovery=false;mode="login";render()};
+  recovery=false;mode="site";render()};
+}
+function landing(){
+ mode="site";$("nav").innerHTML="";const x=(e,g)=>L?g:e,s=C.shop;
+ main.innerHTML=`<div class="site"><section class="hero"><img src="logo.jpg" alt="Navkar Motors"><div><h1>${x("Mahindra spare parts shop","મહિન્દ્રા સ્પેર પાર્ટ્સની દુકાન")}</h1><p>${x("Parts for your Mahindra vehicle, with clear bills and estimates.","તમારી મહિન્દ્રા ગાડીના પાર્ટ્સ, સ્પષ્ટ બિલ અને અંદાજ સાથે.")}</p><button class="p" data-go>${t("login")}</button> <a class="btn" href="#contact">${x("Contact us","સંપર્ક કરો")}</a></div></section>
+ <div class="marquee"><span>${"BOLERO • SCORPIO • THAR • XUV700 • XUV300 • PIK-UP • ".repeat(4)}</span></div>
+ <h2>${x("What we do","અમારી સેવા")}</h2><div class="cards">${[["stock",x("Spare parts","સ્પેર પાર્ટ્સ"),x("Ask us about availability for your model.","તમારા મોડલ માટે ઉપલબ્ધતા પૂછો.")],["est",x("Estimates","અંદાજ"),x("Know the price before you buy.","ખરીદતા પહેલાં ભાવ જાણો.")],["bill",x("Clear bills","સ્પષ્ટ બિલ"),x("Printed or shared to your phone.","પ્રિન્ટ અથવા ફોન પર.")]].map(([i,a,b])=>`<article>${icon(i)}<h3>${a}</h3><p>${b}</p></article>`).join("")}</div>
+ <section id="contact" class="contact"><h2>${x("Visit or call us","મુલાકાત લો અથવા ફોન કરો")}</h2><div id="ci"></div></section>
+ <footer>© ${new Date().getFullYear()} ${esc(s.name)}</footer></div>`;
+ main.querySelector("[data-go]").onclick=()=>auth("login");
+ const see=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:.15});
+ main.querySelectorAll("article,.contact").forEach(e=>see.observe(e));
+ const show=c=>{const tel=String(c.phone||"").replace(/\D/g,"");$("#ci")&&($("#ci").innerHTML=(c.address?`<p>${esc(c.address)}</p><a class="btn" target="_blank" rel="noopener" href="https://maps.google.com/?q=${encodeURIComponent(c.address)}">${x("Directions","રસ્તો")}</a> `:"")+(tel?`<a class="btn" href="tel:${tel}">${x("Call","ફોન")} ${esc(c.phone)}</a> <a class="btn" target="_blank" rel="noopener" href="https://wa.me/${tel.length==10?"91"+tel:tel}">WhatsApp</a>`:"")+(c.email?`<p>${esc(c.email)}</p>`:""))};
+ show(s);db.rpc("public_contact").then(({data})=>data&&show({...s,...data}));
 }
 async function render(){
  if(!db){main.innerHTML=`<p>${t("setup")}</p>`;return}

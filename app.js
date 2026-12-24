@@ -35,11 +35,11 @@ let mode="login",recovery=recoveryHash;
 function auth(m){
  mode=m;$("nav").innerHTML="";
  const title={login:"login",up:"create",forgot:"forgot",new:"newpw"}[m],btn={login:"login",up:"create",forgot:"sendlink",new:"save"}[m];
- main.innerHTML=`<form class="auth"><img src="logo.jpg" alt="Navkar Motors"><h2>${t(title)}</h2>
+ main.innerHTML=`<div class="login"><aside><img src="logo.jpg" alt="Navkar Motors"></aside><form class="auth"><h2>${t(title)}</h2>
  ${m!="new"?`<input id="em" type="email" required autocomplete="email" placeholder="${t("email")}">`:""}
  ${m!="forgot"?`<input id="pw" type="password" required ${m=="login"?"":'minlength="8"'} autocomplete="${m=="login"?"current-password":"new-password"}" placeholder="${t(m=="new"?"newpw":"pass")}">`:""}
  <button class="p">${t(btn)}</button><p id="msg" role="status"></p>
- ${m=="login"?`<button type="button" data-m="forgot">${t("forgot")}</button><button type="button" data-m="up">${t("create")}</button>`:m=="new"?"":`<button type="button" data-m="login">${t("back")}</button>`}</form>`;
+ ${m=="login"?`<button type="button" data-m="forgot">${t("forgot")}</button><button type="button" data-m="up">${t("create")}</button>`:m=="new"?"":`<button type="button" data-m="login">${t("back")}</button>`}</form></div>`;
  main.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>auth(b.dataset.m));
  $("form").onsubmit=async e=>{e.preventDefault();const b=$("form .p");b.disabled=true;
   const email=$("#em")?.value,password=$("#pw")?.value,url=location.origin+location.pathname;

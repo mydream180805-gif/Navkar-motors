@@ -2,18 +2,20 @@ import C from "./config.js";
 const W={bill:["New bill","નવું બિલ"],est:["New estimate","નવો અંદાજ"],docs:["History","ઇતિહાસ"],dues:["Credit","ઉધાર"],stock:["Products","માલ"],
 name:["Customer name","ગ્રાહકનું નામ"],mobile:["Mobile","મોબાઇલ"],vehicle:["Vehicle number","વાહન નંબર"],product:["Product","વસ્તુ"],search:["Search","શોધો"],
 qty:["Qty","નંગ"],mrp:["MRP","એમ.આર.પી."],price:["Price","ભાવ"],disc:["Discount ₹","છૂટ ₹"],amt:["Amount","રકમ"],total:["Total","કુલ"],paid:["Amount received","મળેલ રકમ"],due:["Outstanding","બાકી"],
-cash:["Cash","રોકડ"],upi:["UPI","યુ.પી.આઈ."],mixed:["Mixed","મિશ્ર"],credit:["Credit","ઉધાર"],save:["Save","સાચવો"],saved:["Saved","સચવાયું"],print:["Print / PDF","પ્રિન્ટ / PDF"],share:["WhatsApp","વોટ્સએપ"],
+cash:["Cash","રોકડ"],upi:["UPI","યુ.પી.આઈ."],mixed:["Mixed","મિશ્ર"],credit:["Credit","ઉધાર"],save:["Save","સાચવો"],saved:["Saved","સચવાયું"],print:["Print / PDF","પ્રિન્ટ / PDF"],share:["Share","શેર કરો"],
 convert:["Make bill","બિલ બનાવો"],receive:["Receive payment","ચુકવણી લો"],ask:["Amount received (₹)","મળેલ રકમ (₹)"],sure:["Confirm payment of ₹","ચુકવણી પાકી કરો ₹"],
 sku:["Code","કોડ"],hsn:["HSN","HSN"],gst:["GST %","GST %"],min:["Minimum stock","ઓછામાં ઓછો સ્ટોક"],stock:["Products","માલ"],have:["Stock","સ્ટોક"],add:["Add stock","સ્ટોક ઉમેરો"],low:["Low stock","ઓછો સ્ટોક"],
 email:["Email","ઇમેઇલ"],pass:["Password","પાસવર્ડ"],login:["Sign in","લૉગ ઇન"],out:["Sign out","લૉગ આઉટ"],invoice:["Invoice","બિલ"],estimate:["Estimate","અંદાજ"],
 nottax:["NOT A TAX INVOICE","આ ટેક્સ ઇન્વૉઇસ નથી"],incl:["GST included","GST સહિત"],reports:["Reports","રિપોર્ટ"],today:["Today","આજે"],month:["This month","આ મહિને"],sales:["Sales","વેચાણ"],coll:["Collections","વસૂલાત"],exp:["Export CSV","CSV ડાઉનલોડ"],
 buy:["Purchases","ખરીદી"],spend:["Expenses","ખર્ચ"],supplier:["Supplier","સપ્લાયર"],cost:["Total cost ₹","કુલ ખરીદ કિંમત ₹"],note:["Details","વિગત"],cancel:["Cancel bill","બિલ રદ કરો"],cancelled:["CANCELLED","રદ કરેલ"],reason:["Reason for cancelling","રદ કરવાનું કારણ"],state:["Statement","ખાતાની વિગત"],date:["Date","તારીખ"],
 create:["Create account","નવું ખાતું બનાવો"],forgot:["Forgot password?","પાસવર્ડ ભૂલી ગયા?"],back:["Back to sign in","લૉગ ઇન પર પાછા"],sendlink:["Send reset link","રીસેટ લિંક મોકલો"],newpw:["New password (8+ characters)","નવો પાસવર્ડ (8+ અક્ષર)"],mail:["Check your email","તમારો ઇમેઇલ તપાસો"],pending:["Account created. Waiting for the owner to give access.","ખાતું બની ગયું. માલિકની મંજૂરીની રાહ છે."],
+home:["Dashboard","ડેશબોર્ડ"],settings:["Settings","સેટિંગ્સ"],shop:["Shop name","દુકાનનું નામ"],address:["Address","સરનામું"],phone:["Phone","ફોન"],gstin:["GSTIN","GSTIN"],terms:["Terms on bill","બિલની શરતો"],chpw:["Change password","પાસવર્ડ બદલો"],
+taxinv:["Tax Invoice","ટેક્સ ઇન્વૉઇસ"],billto:["Bill to","ગ્રાહક"],no:["No.","નં."],taxable:["Taxable value","કરપાત્ર રકમ"],sign:["Authorised signatory","અધિકૃત સહી"],words:["In words","શબ્દોમાં"],pan:["PAN","PAN"],state:["State","રાજ્ય"],upiid:["UPI ID","UPI ID"],bank:["Bank, account and IFSC","બેંક, ખાતું અને IFSC"],
 empty:["Nothing here yet","હજુ કંઈ નથી"],fail:["Not saved. Check your entries and connection.","સચવાયું નથી. વિગતો અને ઇન્ટરનેટ તપાસો."],setup:["Add your Supabase URL and key in config.js","config.js માં Supabase URL અને કી ઉમેરો"],
 light:["Light","લાઇટ"],dark:["Dark","ડાર્ક"],system:["System","સિસ્ટમ"],language:["Bill language","બિલની ભાષા"],both:["Gujarati + English","ગુજરાતી + English"]};
 const $=s=>document.querySelector(s),main=$("main");
 const get=(k,d)=>{try{return localStorage[k]??d}catch{return d}},set=(k,v)=>{try{localStorage[k]=v}catch{}};
-let L=+get("lang",0),page="bill",cart=[],source=null,req=crypto.randomUUID(),db,products=[];
+let L=+get("lang",0),page="home",cart=[],source=null,req=crypto.randomUUID(),db,products=[];
 const t=k=>W[k][L],esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const rs=p=>"₹"+(p/100).toFixed(2),paise=v=>Math.round((+v||0)*100);
 const q=async p=>{const{data,error}=await p;if(error)throw error;return data};
@@ -57,9 +59,10 @@ async function render(){
  if(!session){auth(mode);return}
  const{data:mine}=await db.from("staff").select("user_id");
  if(mine&&!mine.length){$("nav").innerHTML="";main.innerHTML=`<div class="auth"><p>${t("pending")}</p><button id="bye">${t("out")}</button></div>`;$("#bye").onclick=async()=>{await db.auth.signOut();render()};return}
- $("nav").innerHTML=["bill","est","docs","dues","stock","buy","spend","reports","out"].map(p=>`<button data-p="${p}" class="${p==page?"on":""}">${t(p)}</button>`).join("");
- $("nav").onclick=async e=>{const p=e.target.dataset.p;if(!p)return;if(p=="out"){await db.auth.signOut()}else{page=p;reset()}render()};
- try{await({bill:form,est:form,docs:history,dues,stock,buy,spend,reports})[page]()}catch(e){main.innerHTML=`<p>${esc(e.message)}</p>`}
+ $("nav").innerHTML=["home","bill","est","docs","dues","stock","buy","spend","reports","settings","out"].map(p=>`<button data-p="${p}" class="${p==page?"on":""}">${icon(p)}<span>${t(p)}</span></button>`).join("");
+ $("nav").onclick=async e=>{const p=e.target.closest("button")?.dataset.p;if(!p)return;if(p=="out"){await db.auth.signOut()}else{page=p;reset()}render()};
+ const st=await db.from("shop_settings").select("data").maybeSingle();if(st.data)Object.assign(C.shop,st.data.data);
+ try{await({home,settings,bill:form,est:form,docs:history,dues,stock,buy,spend,reports})[page]()}catch(e){main.innerHTML=`<p>${esc(e.message)}</p>`}
 }
 function reset(){cart=[];source=null;draft={};req=crypto.randomUUID()}
 const lineAmt=i=>i.qty*i.price-i.discount;
@@ -87,17 +90,33 @@ async function save(e){
   p_items:cart.map(i=>({id:i.id,qty:i.qty,discount:i.discount})),p_paid:page=="bill"?paise($("#paid").value):0,p_mode:$("#mode")?.value||"cash",p_source:source}));
   reset();view(d)}catch(x){alert(t("fail")+"\n"+x.message);e.target.disabled=false}
 }
+function words(n){const a="Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen".split(" "),b="  Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety".split(" ");
+ if(n<20)return a[n];if(n<100)return b[Math.floor(n/10)]+(n%10?" "+a[n%10]:"");
+ for(const[v,name]of[[1e7,"Crore"],[1e5,"Lakh"],[1e3,"Thousand"],[100,"Hundred"]])if(n>=v)return words(Math.floor(n/v))+" "+name+(n%v?" "+words(n%v):"")}
+async function sharer(btn,html,name){
+ const box=document.createElement("div");box.style.cssText="position:fixed;left:-9999px;top:0";box.innerHTML=html;document.body.append(box);
+ btn.disabled=true;let file;
+ try{await document.fonts.ready;const c=await html2canvas(box.firstElementChild,{scale:2,backgroundColor:"#fff"});
+  file=new File([await new Promise(r=>c.toBlob(r))],name+".png",{type:"image/png"})}catch{}finally{box.remove()}
+ if(!file)return;btn.disabled=false;
+ btn.onclick=async()=>{if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name})}catch{}}else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click()}};
+}
 function view(d){
  const lang=get("doc","2"),w=k=>lang=="2"?`${W[k][1]} / ${W[k][0]}`:W[k][+lang],s=C.shop;
- const gst=d.items.reduce((a,i)=>a+Math.round((i.qty*i.price-i.discount)*i.gst/(100+i.gst)),0);
- $("#print").innerHTML=`<img src="logo.jpg" alt="" width="160"><h2>${esc(s.name)}</h2><p>${esc(s.address)} ${esc(s.phone)} ${s.gstin&&"GSTIN: "+esc(s.gstin)}</p>
- <h3>${w(d.kind)} ${esc(d.no)}</h3>${d.cancelled_at?`<h2>${w("cancelled")}</h2>`:""}${d.kind=="estimate"?`<b>${w("nottax")}</b>`:""}<p>${new Date(d.created_at).toLocaleDateString("en-IN")}<br>${esc(d.name)} ${esc(d.mobile)} ${esc(d.vehicle)}</p>
- ${table(["product","hsn","qty","mrp","price","disc","amt"].map(w),d.items.map(i=>[esc(i.name),esc(i.hsn),i.qty,rs(i.mrp),rs(i.price),rs(i.discount),rs(i.qty*i.price-i.discount)]))}
- <h3>${w("total")}: ${rs(d.total)}</h3><p>${w("incl")}: ${rs(gst)}</p>${d.kind=="invoice"?`<p>${w("paid")}: ${rs(d.paid)}<br>${w("due")}: ${rs(d.total-d.paid)}</p>`:""}<p>${esc(s.terms)}</p>`;
- main.innerHTML=`<p>${t("saved")}: <b>${esc(d.no)}</b></p><div class="g"><label>${t("language")} <select id="dl">${[["2",t("both")],["0","English"],["1","ગુજરાતી"]].map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</select></label>
- <button class="p" id="pr">${t("print")}</button><button id="wa">${t("share")}</button></div><div class="wrap">${$("#print").innerHTML}</div>`;
+ const line=i=>i.qty*i.price-i.discount,tax=d.items.reduce((a,i)=>a+Math.round(line(i)*i.gst/(100+i.gst)),0),half=Math.floor(tax/2);
+ const info=(k,v)=>v?`<div>${k}: <b>${esc(v)}</b></div>`:"",sum=(k,v)=>`<tr><td>${k}</td><td>${v}</td></tr>`,bill=d.kind=="invoice";
+ const html=`<div class="paper"><div class="ph"><img src="logo.jpg" alt=""><div><h1>${esc(s.name)}</h1><div>${esc(s.address)}</div>${info(w("phone"),s.phone)}${info("Email",s.email)}${info("GSTIN",s.gstin)}${info("PAN",s.pan)}${info(w("state"),s.state)}</div></div>
+ <div class="title">${bill?w(s.gstin?"taxinv":"invoice"):w("estimate")+" · "+w("nottax")}${d.cancelled_at?" · "+w("cancelled"):""}</div>
+ <div class="meta"><div>${w("billto")}<br><b>${esc(d.name)||"—"}</b><br>${esc(d.mobile)}<br>${esc(d.vehicle)}</div><div>${w("no")}: <b>${esc(d.no)}</b><br>${w("date")}: <b>${new Date(d.created_at).toLocaleDateString("en-IN")}</b></div></div>
+ ${table(["#",...["product","hsn","qty","mrp","price","disc","gst","amt"].map(w)],d.items.map((i,n)=>[n+1,esc(i.name),esc(i.hsn),i.qty,rs(i.mrp),rs(i.price),rs(i.discount),i.gst+"%",rs(line(i))]))}
+ <div class="meta"><div>${w("words")}: <b>${words(Math.floor(d.total/100))} Rupees${d.total%100?" "+words(d.total%100)+" Paise":""} Only</b>${info(w("upiid"),s.upi)}${info(w("bank"),s.bank)}</div>
+ <table class="sum">${sum(w("taxable"),rs(d.total-tax))}${sum("CGST",rs(half))}${sum("SGST",rs(tax-half))}${sum("<b>"+w("total")+"</b>","<b>"+rs(d.total)+"</b>")}${bill?sum(w("paid"),rs(d.paid))+sum(w("due"),rs(d.total-d.paid)):""}</table></div>
+ <div class="meta foot"><div>${esc(s.terms)}</div><div class="sig">${esc(s.name)}<br><br><br>${w("sign")}</div></div></div>`;
+ $("#print").innerHTML=html;
+ main.innerHTML=`<p>${esc(d.no)}</p><div class="g"><label>${t("language")}<select id="dl">${[["2",t("both")],["0","English"],["1","ગુજરાતી"]].map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</select></label><button class="p" id="pr">${t("print")}</button><button id="sh" disabled>${t("share")}</button></div><div class="preview">${html}</div>`;
+ $(".preview .paper").style.zoom=Math.min(1,$(".preview").clientWidth/760);
  $("#dl").value=lang;$("#dl").onchange=e=>{set("doc",e.target.value);view(d)};$("#pr").onclick=()=>print();
- $("#wa").onclick=()=>open(`https://wa.me/${d.mobile?"91"+d.mobile:""}?text=${encodeURIComponent(`${s.name}\n${w(d.kind)} ${d.no}\n${w("total")}: ${rs(d.total)}`)}`);
+ sharer($("#sh"),html,d.no);
 }
 async function history(){
  const docs=await q(db.from("docs").select("*").order("created_at",{ascending:false}).limit(100));
@@ -116,7 +135,7 @@ async function dues(){
  main.querySelectorAll("[data-s]").forEach(b=>b.onclick=async()=>{const c=r.find(c=>c.id==b.dataset.s);
   const l=await q(db.from("ledger").select("*,docs(no)").eq("customer_id",c.id).order("id"));let bal=0;
   const h=`<h2>${esc(C.shop.name)}</h2><h3>${t("state")}: ${esc(c.name)} ${esc(c.mobile)}</h3>`+table(["date","invoice","amt","due"].map(t),l.map(x=>{bal+=x.amount;return[new Date(x.created_at).toLocaleDateString("en-IN"),esc(x.docs?.no),rs(x.amount),rs(bal)]}));
-  $("#print").innerHTML=h;main.innerHTML=h+`<button class="p" id="pr">${t("print")}</button>`;$("#pr").onclick=()=>print()});
+  $("#print").innerHTML=h;main.innerHTML=h+`<button class="p" id="pr">${t("print")}</button> <button id="sh" disabled>${t("share")}</button>`;sharer($("#sh"),`<div class="paper">${h}</div>`,"statement-"+c.mobile);$("#pr").onclick=()=>print()});
  main.querySelectorAll("[data-id]").forEach(b=>{const id=crypto.randomUUID();b.onclick=async()=>{const a=paise(prompt(t("ask")));if(a<=0||!confirm(t("sure")+a/100))return;
   try{await q(db.rpc("receive_payment",{p_request:id,p_customer:b.dataset.id,p_amount:a}));alert(t("saved"));render()}catch(x){alert(t("fail")+"\n"+x.message)}}});
 }
@@ -124,7 +143,7 @@ async function stock(){
  const r=await q(db.from("products").select("*").order("name"));
  const F=[["name","product"],["sku","sku"],["hsn","hsn"],["gst","gst","number"],["mrp","mrp","number"],["price","price","number"],["min_stock","min","number"]];
  main.innerHTML=`<h2>${t("stock")}</h2><div class="g">${F.map(f=>field(f[0],f[1],f[2])).join("")}<button class="p" id="np">${t("save")}</button></div>`+
- table(["product","sku","price","have"].map(t).concat(""),r.map(p=>[esc(p.name),esc(p.sku),rs(p.price),p.stock+(p.stock<=p.min_stock?` ⚠ ${t("low")}`:""),`<button data-id="${p.id}">${t("add")}</button>`]));
+ table(["product","sku","price","have"].map(t).concat(""),r.map(p=>[esc(p.name),esc(p.sku),rs(p.price),p.stock+(p.stock<=p.min_stock?` <em class="badge">${t("low")}</em>`:""),`<button data-id="${p.id}">${t("add")}</button>`]));
  $("#np").onclick=async()=>{const o=Object.fromEntries(F.map(f=>[f[0],$("#"+f[0]).value.trim()]));
   o.mrp=paise(o.mrp);o.price=paise(o.price);o.gst=+o.gst;o.min_stock=+o.min_stock;
   try{if(!o.name||!o.sku||o.price<=0)throw Error(t("product")+", "+t("sku")+", "+t("price"));await q(db.from("products").insert(o));render()}catch(x){alert(t("fail")+"\n"+x.message)}};
@@ -144,6 +163,27 @@ async function spend(){
  const id=crypto.randomUUID();
  $("#go").onclick=async()=>{const{error}=await db.from("expenses").insert({id,note:$("#note").value.trim(),amount:paise($("#val").value)});
   if(error&&error.code!="23505")alert(t("fail")+"\n"+error.message);else render()};
+}
+const P={home:"M3 11l9-8 9 8M5 10v10h14V10",bill:"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",est:"M5 3h10l4 4v14H5zM9 13h6M12 10v6",docs:"M12 7v5l3 3M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18",dues:"M3 6h18v12H3zM3 10h18",stock:"M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10",buy:"M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19h.1M17 19h.1",spend:"M12 3v18M17 7H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6",reports:"M4 20V10M10 20V4M16 20v-7M22 20H2",settings:"M4 7h16M4 17h16M9 4v6M15 14v6",out:"M10 4H4v16h6M15 8l4 4-4 4M19 12H9"};
+const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[p]}"/></svg>`;
+async function home(){
+ const[docs,led,prod]=await Promise.all([all("docs"),all("ledger"),all("products")]);
+ const day=new Date().setHours(0,0,0,0),is=x=>new Date(x.created_at)>=day,inv=docs.filter(d=>d.kind=="invoice"&&!d.cancelled_at&&is(d));
+ const got=inv.reduce((a,d)=>a+d.paid,0)-led.filter(l=>l.amount<0&&!l.doc_id&&is(l)).reduce((a,l)=>a+l.amount,0);
+ const low=prod.filter(p=>p.stock<=p.min_stock);
+ main.innerHTML=`<h2>${t("home")}</h2><div class="stats">${[[t("today")+" · "+t("sales"),rs(inv.reduce((a,d)=>a+d.total,0))],[t("today")+" · "+t("coll"),rs(got)],[t("due"),rs(led.reduce((a,l)=>a+l.amount,0))],[t("low"),low.length]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+ <div class="quick">${["bill","est","dues","stock","buy","spend"].map(p=>`<button data-go="${p}">${icon(p)}<span>${t(p)}</span></button>`).join("")}</div><h2>${t("low")}</h2>`+table(["product","have"].map(t),low.map(p=>[esc(p.name),p.stock]));
+ main.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{page=b.dataset.go;reset();render()});
+}
+async function settings(){
+ const F=[["name","shop"],["address","address"],["phone","phone"],["gstin","gstin"],["pan","pan"],["state","state"],["email","email"],["upi","upiid"],["bank","bank"],["terms","terms"]];
+ main.innerHTML=`<h2>${t("settings")}</h2><div class="g">${F.map(([f,k])=>`<label>${t(k)}<input id="s_${f}" value="${esc(C.shop[f])}"></label>`).join("")}
+ <label>${t("language")}<select id="s_doc">${[["2",t("both")],["0","English"],["1","ગુજરાતી"]].map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</select></label></div>
+ <button class="p" id="s_save">${t("save")}</button> <button id="s_pw">${t("chpw")}</button>`;
+ $("#s_doc").value=get("doc","2");$("#s_doc").onchange=e=>set("doc",e.target.value);
+ $("#s_save").onclick=async()=>{const data=Object.fromEntries(F.map(([f])=>[f,$("#s_"+f).value.trim()]));
+  const{error}=await db.from("shop_settings").upsert({id:1,data});if(error)return alert(t("fail")+"\n"+error.message);Object.assign(C.shop,data);alert(t("saved"))};
+ $("#s_pw").onclick=()=>auth("new");
 }
 async function all(n){let out=[];for(let f=0;;f+=1000){const d=await q(db.from(n).select("*").order("id").range(f,f+999));out=out.concat(d);if(d.length<1000)return out}}
 function csv(name,rows){if(!rows.length)return alert(t("empty"));
